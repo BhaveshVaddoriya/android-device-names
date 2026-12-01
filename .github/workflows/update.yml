@@ -1,1 +1,32 @@
+name: Update supported_devices.json
 
+on:
+  schedule:
+    - cron: "0 0 * * 0" # Runs every Sunday at 00:00 UTC
+  workflow_dispatch:    # Lets you run it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh supported_devices.json
+        run: python getdevicefullname.py --refresh
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add supported_devices.json
+          git diff --cached --quiet || git commit -m "Update supported_devices.json"
+          git push
