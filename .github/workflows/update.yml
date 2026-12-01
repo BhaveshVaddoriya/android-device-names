@@ -1,4 +1,4 @@
-name: Update supported_devices.json
+name: update deviceName
 
 on:
   schedule:
